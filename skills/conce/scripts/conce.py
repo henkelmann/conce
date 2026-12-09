@@ -219,6 +219,58 @@ def cmd_init(a):
     print("Nächster Schritt: `/grill-with-docs` zum Zielbild oder `/conce status`.")
 
 
+def first_heading(p: Path) -> str | None:
+    if p.exists():
+        for line in p.read_text(encoding="utf-8").splitlines():
+            if line.startswith("# "):
+                return re.sub(r"\s*[–-]\s*Index\s*$", "", line[2:]).strip()
+    return None
+
+
+def cmd_adopt(a):
+    """Nimmt einen bestehenden Ordner in CONCE auf: nur conce.json und fehlende Moduldateien, sonst nichts."""
+    target = Path(a.target).expanduser().resolve()
+    if not target.is_dir():
+        die(f"{target} ist kein Ordner.")
+    if (target / MANIFEST).exists():
+        die(f"{target} ist schon eine CONCE-Ablage.")
+    ttype = a.type
+    default = [m for m in DEFAULT_MODULES[ttype] if m != "meetings"] if ttype != "meetings" else DEFAULT_MODULES[ttype]
+    mods = resolve_modules(a.modules.split(",") if a.modules else default)
+    name = a.name or first_heading(target / "00_INDEX.md") or target.name
+    owner = a.owner or os.environ.get("USER", "")
+    purpose = a.purpose or "_Zweck siehe 00_INDEX.md._"
+    iso = today()
+    ctx = {"PROJEKT": name, "ZWECK": purpose, "NAME": owner, "DATUM": de_date(iso)}
+    found = [f for f in ("00_INDEX.md", "AGENTS.md", "CLAUDE.md", "05_Arbeitsunterlagen/Register/Offene-Fragen.md",
+                         "05_Arbeitsunterlagen/Register/Entscheidungen.md") if (target / f).exists()]
+    created: list[str] = []
+    if not a.dry_run:
+        for m in mods:
+            md = module_def(m)
+            if md.get("templates"):
+                copy_tree(MODULES / m / md["templates"], target, ctx, created)
+        write_json(target / MANIFEST, {
+            "conce": SCHEMA, "id": f"{slug(name)}-{uuid.uuid4().hex[:6]}", "name": name, "type": ttype,
+            "owner": owner, "purpose": purpose, "visibility": a.visibility, "modules": mods,
+            "created": iso, "adopted": True,
+        })
+        created.insert(0, MANIFEST)
+    else:
+        for m in mods:
+            md = module_def(m)
+            src = MODULES / m / md.get("templates", "-")
+            if src.exists():
+                created += [str(f.relative_to(src)) for f in src.rglob("*") if f.is_file() and not (target / f.relative_to(src)).exists()]
+        created.insert(0, MANIFEST)
+    print(f"{'Probelauf – ' if a.dry_run else ''}Aufnahme in CONCE: {target}")
+    print(f"  Name: {name} · Typ: {ttype} · Module: {', '.join(mods)}")
+    print(f"  Vorhanden und unverändert: {', '.join(found) or '–'}")
+    print(f"  {'Würde anlegen' if a.dry_run else 'Neu angelegt'}: {', '.join(created)}")
+    if not a.dry_run:
+        print("Nächster Schritt: STATUS.md aus 00_INDEX.md füllen (Agent: „/conce STATUS.md befüllen“), dann im ControlCenter `conce register add <Pfad>`.")
+
+
 def ensure_session(target: Path, owner: str, iso: str, mods: list[str], created: list[str]):
     who = slug(owner.split()[-1]).capitalize() if owner else "Agent"
     d = target / "06_Work" / "Sessions" / f"{iso}_{who}_Ablage-angelegt"
@@ -411,6 +463,17 @@ def main(argv=None):
     i.add_argument("--visibility", choices=["team", "private", "public"], default="team")
     i.set_defaults(fn=cmd_init)
 
+    ad = sub.add_parser("adopt", help="Bestehenden Projektordner aufnehmen (ändert nichts Vorhandenes)")
+    ad.add_argument("target", nargs="?", default=".")
+    ad.add_argument("--name")
+    ad.add_argument("--type", choices=list(DEFAULT_MODULES), default="project")
+    ad.add_argument("--owner")
+    ad.add_argument("--purpose")
+    ad.add_argument("--modules")
+    ad.add_argument("--visibility", choices=["team", "private", "public"], default="team")
+    ad.add_argument("--dry-run", action="store_true", help="nur anzeigen, was angelegt würde")
+    ad.set_defaults(fn=cmd_adopt)
+
     s = sub.add_parser("status", help="Status einer Ablage anzeigen")
     s.add_argument("target", nargs="?", default=".")
     s.set_defaults(fn=cmd_status)
@@ -432,7 +495,7 @@ def main(argv=None):
     c.add_argument("--out")
     c.set_defaults(fn=cmd_collect)
 
-    p.add_argument("--version", action="version", version="conce 0.1.0")
+    p.add_argument("--version", action="version", version="conce 0.2.0")
     a = p.parse_args(argv)
     a.fn(a)
 

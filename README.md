@@ -84,6 +84,24 @@ conce init ~/Ablagen/cc --name "Mein ControlCenter" --type controlcenter
 cd ~/Ablagen/cc && conce register add ../projekt-alpha && conce collect
 ```
 
+## Bestehendes Projekt aufnehmen
+
+Projekte, die schon eine ähnliche Struktur haben (Index, Register, Sessions), werden aufgenommen, ohne dass etwas Bestehendes geändert wird:
+
+```
+cd ~/Ablagen/mein-projekt && opencode
+/conce bestehendes Projekt aufnehmen
+```
+
+Oder über die CLI:
+
+```bash
+conce adopt ~/Ablagen/mein-projekt --dry-run      # zeigt, was angelegt würde
+conce adopt ~/Ablagen/mein-projekt --owner "Max Beispiel" --purpose "…"
+```
+
+`adopt` legt nur `conce.json`, `STATUS.md` und `Register/Aufgaben.md` an, falls sie fehlen. Der Agent füllt danach `STATUS.md` aus dem vorhandenen Index.
+
 ## Konzepte
 
 | Begriff | Bedeutung |

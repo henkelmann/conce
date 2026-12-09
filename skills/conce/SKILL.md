@@ -20,6 +20,7 @@ Ist `conce` im PATH (Installer legt `~/.local/bin/conce` an), geht auch `conce <
 | Befehl | Zweck |
 |---|---|
 | `init [ZIEL] --name N --type project\|controlcenter\|meetings --owner O --purpose P [--modules a,b] [--visibility team\|private\|public]` | Ablage anlegen (überschreibt nie) |
+| `adopt [ZIEL] [--name N] [--owner O] [--purpose P] [--type …] [--dry-run]` | Bestehenden Projektordner aufnehmen: legt nur `conce.json` und fehlende Moduldateien an, ändert nichts Vorhandenes |
 | `status [ZIEL]` | Status, offene Fragen, Entscheidungen, Aufgaben einer Ablage |
 | `module list\|add NAME\|remove NAME [--dir ZIEL]` | Module anzeigen und verwalten |
 | `register list\|add PFAD\|remove ID [--registry DATEI]` | Ablagen im ControlCenter an- und abmelden |
@@ -32,6 +33,16 @@ Ist `conce` im PATH (Installer legt `~/.local/bin/conce` an), geht auch `conce <
 3. `init` ausführen, Ausgabe zeigen.
 4. In `05_Arbeitsunterlagen/Register/Offene-Fragen.md` erste Fragen zum Zweck eintragen (F-001 ff.: Problem und Erfolgskriterium, Umfang, Beteiligte, Vorgehen).
 5. Anbieten: im übergeordneten ControlCenter anmelden (`register add`), Zielbild schärfen mit `/grill-with-docs`.
+
+## Ablauf: Bestehendes Projekt aufnehmen
+
+1. Ordner bestimmen (Standard: aktueller Ordner). `00_INDEX.md` und `AGENTS.md`/`CLAUDE.md` lesen, um Name, Zweck und Owner vorzuschlagen.
+2. `adopt --dry-run` ausführen und zeigen, was angelegt würde. Bestätigen lassen.
+3. `adopt` mit Name, Owner und Zweck ausführen.
+4. `STATUS.md` aus dem Projekt füllen: Ampel aus dem Stand vorschlagen (bestätigen lassen), Zusammenfassung und nächste Schritte aus `00_INDEX.md`, Bedarf aus offenen Fragen an Vorgesetzte, Mission aus dem Projektzweck.
+5. In `AGENTS.md` bzw. `CLAUDE.md` des Projekts einen kurzen Abschnitt „CONCE“ ergänzen: `conce.json`, `STATUS.md` (Pflege nach `modules/status/INSTRUCTIONS.md`), ggf. `Register/Aufgaben.md`. Sonst nichts an bestehenden Dateien ändern.
+6. Im `00_INDEX.md` einen Eintrag im Änderungsprotokoll ergänzen.
+7. Anbieten: im ControlCenter anmelden (`register add <Pfad>`).
 
 ## Ablauf: Status und Übersicht
 

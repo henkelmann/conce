@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0 – 2026-12-09
+
+- Neu: `conce adopt` und Skill-Ablauf zum Aufnehmen bestehender Projektordner (ändert nichts Vorhandenes, `--dry-run`)
+
 ## 0.1.0 – 2026-12-09
 
 Erste Version.

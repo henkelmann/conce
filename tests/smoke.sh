@@ -20,4 +20,16 @@ grep -q "🔒" 00_UEBERSICHT.md
 grep -q "A-001" 00_UEBERSICHT.md
 ! grep -q "1:1 Max.*Lastenheft" 00_UEBERSICHT.md
 "$C" module list --dir "$T/p1" >/dev/null
+# adopt: bestehendes Projekt ohne Änderung vorhandener Dateien
+mkdir -p "$T/alt/05_Arbeitsunterlagen/Register"
+printf '# Altprojekt – Index\n' > "$T/alt/00_INDEX.md"
+printf '| ID | Frage | Thema | Owner | Bis | Status | Quelle |\n|---|---|---|---|---|---|---|\n| F-001 | Was? | x | – | – | offen | – |\n' > "$T/alt/05_Arbeitsunterlagen/Register/Offene-Fragen.md"
+H1="$(shasum "$T/alt/00_INDEX.md" "$T/alt/05_Arbeitsunterlagen/Register/Offene-Fragen.md")"
+"$C" adopt "$T/alt" --dry-run
+"$C" adopt "$T/alt" --owner "Max Beispiel"
+[ "$H1" = "$(shasum "$T/alt/00_INDEX.md" "$T/alt/05_Arbeitsunterlagen/Register/Offene-Fragen.md")" ]
+grep -q '"name": "Altprojekt"' "$T/alt/conce.json"
+[ -f "$T/alt/STATUS.md" ]
+"$C" register add ../alt
+"$C" collect | grep -q "3 Ablagen"
 echo "OK: Smoke-Test bestanden"
