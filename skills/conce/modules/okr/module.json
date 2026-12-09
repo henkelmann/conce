@@ -1,0 +1,3 @@
+{ "name": "okr", "title": "Strategie & OKR", "version": "0.1.0", "status": "beta", "type": "builtin",
+  "description": "Vision, Mission, Objectives, Key Results und KPIs; Projekte und Initiativen zahlen über das Feld objective in STATUS.md ein.",
+  "requires": ["core"], "templates": "templates" }

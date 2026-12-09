@@ -1,0 +1,3 @@
+{ "name": "status", "title": "Status", "version": "0.1.0", "status": "stable", "type": "builtin",
+  "description": "STATUS.md mit festen Feldern (Ampel, Stand, Zusammenfassung, Bedarf, nächste Schritte); wird von ControlCentern eingesammelt.",
+  "requires": ["core"], "templates": "templates", "instructions": "INSTRUCTIONS.md" }

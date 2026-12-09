@@ -1,0 +1,3 @@
+{ "name": "tasks", "title": "Aufgaben", "version": "0.1.0", "status": "stable", "type": "builtin",
+  "description": "Register für eigene und delegierte Aufgaben (A-NNN) mit Owner, Termin, Status und Herkunft.",
+  "requires": ["core"], "templates": "templates", "instructions": "INSTRUCTIONS.md", "commands": ["aufgaben"] }

@@ -1,0 +1,5 @@
+{ "name": "_example-mcp", "title": "Beispiel: externes Modul über MCP", "version": "0.0.0", "status": "example", "type": "mcp",
+  "description": "Vorlage für Module, die Daten über einen MCP-Server liefern (z. B. Kennzahlen, Kalender, Tickets).",
+  "requires": ["core"],
+  "mcp": { "name": "metrics", "url": "https://mcp.example.com/metrics" },
+  "instructions": "INSTRUCTIONS.md" }

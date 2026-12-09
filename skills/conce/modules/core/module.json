@@ -1,0 +1,3 @@
+{ "name": "core", "title": "Kern", "version": "0.1.0", "status": "stable", "type": "builtin",
+  "description": "Index, Register für offene Fragen und Entscheidungen, Glossar, ADRs, Agent Sessions. Immer aktiv.",
+  "requires": [] }

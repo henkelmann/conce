@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# CONCE-CLI: ruft das Python-Skript des Skills auf (auch über Symlink).
+SELF="$0"
+while [ -L "$SELF" ]; do
+  T="$(readlink "$SELF")"; case "$T" in /*) SELF="$T" ;; *) SELF="$(dirname "$SELF")/$T" ;; esac
+done
+DIR="$(cd "$(dirname "$SELF")/.." && pwd)"
+exec python3 "$DIR/skills/conce/scripts/conce.py" "$@"
