@@ -171,6 +171,38 @@ def table_rows(p: Path) -> list[dict]:
     return rows
 
 
+MONATE = {"jan": 1, "feb": 2, "mär": 3, "mar": 3, "apr": 4, "mai": 5, "jun": 6, "jul": 7, "aug": 8,
+          "sep": 9, "okt": 10, "oct": 10, "nov": 11, "dez": 12, "dec": 12}
+
+
+def parse_date(text: str) -> dt.date | None:
+    """Versteht JJJJ-MM-TT, TT.MM.JJJJ, MM.JJJJ / MM/JJJJ / JJJJ-MM und „Jan 2027“ (Monatsangaben = Monatsende)."""
+    t = (text or "").strip()
+    try:
+        if m := re.search(r"(\d{4})-(\d{1,2})-(\d{1,2})", t):
+            return dt.date(int(m[1]), int(m[2]), int(m[3]))
+        if m := re.search(r"(\d{1,2})\.(\d{1,2})\.(\d{4})", t):
+            return dt.date(int(m[3]), int(m[2]), int(m[1]))
+        month = year = None
+        if m := re.search(r"(\d{4})-(\d{1,2})\b", t):
+            year, month = int(m[1]), int(m[2])
+        elif m := re.search(r"\b(\d{1,2})[./](\d{4})", t):
+            month, year = int(m[1]), int(m[2])
+        elif m := re.search(r"([A-Za-zÄÖÜäöü]{3})[a-zäöü]*\.?\s+(\d{4})", t):
+            month, year = MONATE.get(m[1].lower()), int(m[2])
+        if month and year:
+            nxt = dt.date(year + (month == 12), month % 12 + 1, 1)
+            return nxt - dt.timedelta(days=1)
+    except ValueError:
+        return None
+    return None
+
+
+def fmt_date(text: str) -> str:
+    d = parse_date(text)
+    return d.strftime("%d.%m.%Y") if d and re.search(r"\d{1,2}\.\d{1,2}\.\d{4}|\d{4}-\d{1,2}-\d{1,2}", text or "") else (text or "–")
+
+
 def is_open(status: str) -> bool:
     s = status.lower()
     return not any(w in s for w in ("beantwortet", "verworfen", "erledigt", "ersetzt"))
@@ -421,15 +453,27 @@ def cmd_collect(a):
             continue
         lines.append(
             f"| {AMPEL.get(s.get('ampel', 'grau'), '⚪')} | {e['name']} | {e.get('type', '')} | {s.get('owner', e.get('owner', ''))} | "
-            f"{s.get('stand', '–')} | {s.get('zusammenfassung', '–')} | {s.get('bedarf', '–')} | {i['fragen_offen']} | {len(i['aufgaben_offen'])} |"
+            f"{fmt_date(s.get('stand', '–'))} | {s.get('zusammenfassung', '–')} | {s.get('bedarf', '–')} | {i['fragen_offen']} | {len(i['aufgaben_offen'])} |"
         )
         details.append((e["name"], i))
         for t in i["aufgaben_offen"]:
             tasks.append((e["name"], t))
     if tasks:
-        lines += ["", "## Offene Aufgaben", "", "| Ablage | ID | Aufgabe | Owner | Delegiert an | Bis | Status |", "|---|---|---|---|---|---|---|"]
-        for n, t in sorted(tasks, key=lambda x: x[1].get("Bis", "")):
-            lines.append(f"| {n} | {t.get('ID', '')} | {t.get('Aufgabe', '')} | {t.get('Owner', '')} | {t.get('Delegiert an', '')} | {t.get('Bis', '')} | {t.get('Status', '')} |")
+        heute = dt.date.today()
+        far = dt.date.max
+
+        def key(x):
+            return (parse_date(x[1].get("Bis", "")) or far, x[0], x[1].get("ID", ""))
+
+        ueber = sum(1 for _, t in tasks if (parse_date(t.get("Bis", "")) or far) < heute)
+        lines += ["", "## Offene Aufgaben", ""]
+        if ueber:
+            lines += [f"**⏰ Überfällig: {ueber}**", ""]
+        lines += ["| | Ablage | ID | Aufgabe | Owner | Delegiert an | Bis | Status |", "|---|---|---|---|---|---|---|---|"]
+        for n, t in sorted(tasks, key=key):
+            d = parse_date(t.get("Bis", ""))
+            mark = "⏰" if d and d < heute else ("❗" if d and (d - heute).days <= 2 else "")
+            lines.append(f"| {mark} | {n} | {t.get('ID', '')} | {t.get('Aufgabe', '')} | {t.get('Owner', '')} | {t.get('Delegiert an', '')} | {fmt_date(t.get('Bis', ''))} | {t.get('Status', '')} |")
     for n, i in details:
         lines += ["", f"## {n}", ""]
         s = i.get("status", {})
@@ -495,7 +539,7 @@ def main(argv=None):
     c.add_argument("--out")
     c.set_defaults(fn=cmd_collect)
 
-    p.add_argument("--version", action="version", version="conce 0.2.0")
+    p.add_argument("--version", action="version", version="conce 0.2.1")
     a = p.parse_args(argv)
     a.fn(a)
 

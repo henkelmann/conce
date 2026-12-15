@@ -32,4 +32,10 @@ grep -q '"name": "Altprojekt"' "$T/alt/conce.json"
 [ -f "$T/alt/STATUS.md" ]
 "$C" register add ../alt
 "$C" collect | grep -q "3 Ablagen"
+# gemischte Datumsformate werden nach Datum sortiert
+printf '| A-001 | Spaet | X | – | 20.01.2099 | offen | – |\n| A-002 | Frueh | X | – | 2099-01-05 | offen | – |\n| A-003 | Alt | X | – | 01.01.2020 | offen | – |\n' >> "$T/alt/05_Arbeitsunterlagen/Register/Aufgaben.md"
+"$C" collect >/dev/null
+grep -q "Überfällig" 00_UEBERSICHT.md
+[ "$(grep -n 'Alt \|' 00_UEBERSICHT.md | cut -d: -f1)" -lt "$(grep -n 'Frueh' 00_UEBERSICHT.md | cut -d: -f1)" ]
+[ "$(grep -n 'Frueh' 00_UEBERSICHT.md | cut -d: -f1)" -lt "$(grep -n 'Spaet' 00_UEBERSICHT.md | cut -d: -f1)" ]
 echo "OK: Smoke-Test bestanden"
